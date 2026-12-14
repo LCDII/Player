@@ -33,10 +33,12 @@ public class VkApiSource(
     private val json: Json = VkApiJson,
     private val tokenStorage: TokenStorage
 ): ApiSource {
-    public suspend fun isAuthorized(): Boolean {
-        if (tokenStorage.getToken() == null) return false
-        return getProfileInfo() is Result.Success
+    override suspend fun logout() {
+        tokenStorage.clearToken()
     }
+
+    public suspend fun isAuthorized(): Boolean =
+        getProfileInfo() is Result.Success
 
     public suspend fun getUserId(): Result<Int, DataError.Remote> {
         if (tokenStorage.getToken() == null) {

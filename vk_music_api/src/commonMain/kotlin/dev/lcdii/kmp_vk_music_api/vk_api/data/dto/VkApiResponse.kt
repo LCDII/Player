@@ -57,10 +57,10 @@ public data class SongAlbumResponse(
     @SerialName("owner_id")
     val ownerId: Int,
     @SerialName("access_key")
-    val accessKey: String,
-    val thumb: PhotoResponse,
+    val accessKey: String = "",
+    val thumb: PhotoResponse? = null,
     @SerialName("main_color")
-    val mainColor: String,
+    val mainColor: String = "",
 )
 @Serializable
 public data class SongArtistResponse(
@@ -89,6 +89,7 @@ public data class SongResponse(
     @SerialName("genre_id")
     val genreId: Int? = null,
     val like: Boolean? = null,
+    val thumb: PhotoResponse? = null,
 
     //custom
     @Serializable(with = InstantSerializer::class)

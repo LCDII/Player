@@ -4,6 +4,7 @@ import dev.lcdii.kmp_vk_music_api.core.DataError
 import dev.lcdii.kmp_vk_music_api.core.Result
 
 public interface ApiSource {
+    public suspend fun logout()
     public suspend fun auth(
         login: String,
         password: String,
