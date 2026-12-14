@@ -21,7 +21,7 @@ internal object HttpClientFactory {
                         println(message)
                     }
                 }
-                level = LogLevel.ALL
+                level = LogLevel.INFO
             }
             defaultRequest {
                 url(BASE_URL)

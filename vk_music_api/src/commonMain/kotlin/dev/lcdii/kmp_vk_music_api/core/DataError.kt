@@ -20,7 +20,7 @@ public sealed interface DataError : Error {
 
     }
 
-    public sealed interface Local: DataError {
+    public interface Local : DataError {
         public data class BrowserNotFound(
             val msg: String
         ) : Local
