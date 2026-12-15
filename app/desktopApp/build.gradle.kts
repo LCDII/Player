@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(project(":app:sharedLogic"))
+    implementation(libs.kotlinx.coroutines.core)
 }
 
 application {

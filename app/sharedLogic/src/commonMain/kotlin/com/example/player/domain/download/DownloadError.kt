@@ -4,8 +4,7 @@ import dev.lcdii.kmp_vk_music_api.core.DataError
 
 sealed interface DownloadError : DataError.Local {
     data object EmptyUrl : DownloadError
-    data object BadPlaylist : DownloadError
-    data object UnsupportedStream : DownloadError
-    data object NoAudioStream : DownloadError
+    data object FfmpegNotFound : DownloadError
     data class FileSystem(val reason: String) : DownloadError
+    data class Encoding(val reason: String) : DownloadError
 }
