@@ -1,6 +1,5 @@
 package dev.lcdii.kmp_vk_music_api.vk_api.data
 
-import dev.lcdii.kmp_vk_music_api.core.TextErrorType
 import dev.lcdii.kmp_vk_music_api.core.VkApiError
 import dev.lcdii.kmp_vk_music_api.core.DataError
 import dev.lcdii.kmp_vk_music_api.core.Result
@@ -20,7 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 internal suspend inline fun <reified T> safeCall(
     json: Json,
-    crossinline execute: suspend () -> HttpResponse
+    execute: suspend () -> HttpResponse
 ): Result<T, DataError.Remote> {
     val response = try {
         execute()
@@ -29,7 +28,6 @@ internal suspend inline fun <reified T> safeCall(
     } catch (_: UnresolvedAddressException) {
         return Result.Error(DataError.Remote.NoInternet)
     } catch (_: Exception) {
-        currentCoroutineContext().ensureActive()
         return Result.Error(DataError.Remote.Unknown)
     }
 
@@ -43,7 +41,6 @@ internal suspend inline fun <reified T> responseToResult(
     val body = try {
         response.bodyAsText()
     } catch (_: Exception) {
-        currentCoroutineContext().ensureActive()
         return Result.Error(DataError.Remote.Serialization)
     }
 
@@ -102,13 +99,13 @@ private fun JsonObject.toAuthError(rawType: String): VkApiError.Auth {
     val description = this["error_description"]?.jsonPrimitive?.content
     val validationType = this["validation_type"]?.jsonPrimitive?.content
 
-    return when (TextErrorType.fromString(rawType)) {
-        TextErrorType.NEED_CAPTCHA ->
+    return when (rawType) {
+        "need_captcha" ->
             this["redirect_uri"]?.jsonPrimitive?.content
                 ?.let { VkApiError.Auth.Captcha(redirectUri = it) }
                 ?: VkApiError.Auth.Unknown(description)
 
-        TextErrorType.NEED_VALIDATION ->
+        "need_validation" ->
             this["validation_sid"]?.jsonPrimitive?.content
                 ?.let { sid ->
                     VkApiError.Auth.Validation(
@@ -119,9 +116,9 @@ private fun JsonObject.toAuthError(rawType: String): VkApiError.Auth {
                 }
                 ?: VkApiError.Auth.Unknown(description)
 
-        TextErrorType.INVALID_REQUEST -> VkApiError.Auth.InvalidValidationCode(description)
-        TextErrorType.INVALID_CLIENT -> VkApiError.Auth.InvalidClient(description)
-        TextErrorType.INVALID_TOKEN -> VkApiError.Auth.InvalidToken(description)
-        TextErrorType.UNKNOWN -> VkApiError.Auth.Unknown(description)
+        "invalid_request" -> VkApiError.Auth.InvalidValidationCode(description)
+        "invalid_client" -> VkApiError.Auth.InvalidClient(description)
+        "invalid_token" -> VkApiError.Auth.InvalidToken(description)
+        else -> VkApiError.Auth.Unknown(description)
     }
 }

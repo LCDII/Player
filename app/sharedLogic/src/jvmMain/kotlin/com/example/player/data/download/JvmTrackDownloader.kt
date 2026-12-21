@@ -58,10 +58,28 @@ class JvmTrackDownloader : TrackDownloader {
             val exitCode = process.waitFor()
 
             if (exitCode != 0) {
-                val reason = output.trim().lines().lastOrNull().orEmpty()
-                return@withContext Result.Error(
-                    DownloadError.Encoding(reason.ifBlank { "ffmpeg exited with code $exitCode" })
-                )
+                val retryProcess = try {
+                    ProcessBuilder(
+                        "ffmpeg",
+                        "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                        "-i", song.url,
+                        "-vn", "-c:a", "aac", "-b:a", "256k",
+                        "-f", "ipod",
+                        temp.toString(),
+                    ).redirectErrorStream(true).start()
+                } catch (e: IOException) {
+                    return@withContext Result.Error(DownloadError.FfmpegNotFound)
+                }
+
+                val retryOutput = retryProcess.inputStream.bufferedReader().readText()
+                val retryExitCode = retryProcess.waitFor()
+
+                if (retryExitCode != 0) {
+                    val reason = retryOutput.trim().lines().lastOrNull().orEmpty()
+                    return@withContext Result.Error(
+                        DownloadError.Encoding(reason.ifBlank { "ffmpeg exited with code $retryExitCode" })
+                    )
+                }
             }
 
             try {

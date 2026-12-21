@@ -14,7 +14,7 @@ public inline fun <T, E: Error, R> Result<T, E>.map(map: (T) -> R): Result<R, E>
 }
 
 public fun <T, E: Error> Result<T, E>.asEmptyDataResult(): EmptyResult<E> {
-    return map {  }
+    return this.map {  }
 }
 
 public inline fun <T, E: Error> Result<T, E>.onSuccess(action: (T) -> Unit): Result<T, E> {

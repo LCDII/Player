@@ -1,8 +1,8 @@
-package com.example.player.data.download
+package com.example.player.data.customizer
 
 import com.example.player.domain.Song
-import com.example.player.domain.customizer.TrimError
 import com.example.player.domain.customizer.TrackTrimmer
+import com.example.player.domain.customizer.TrimError
 import dev.lcdii.kmp_vk_music_api.core.Result
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
