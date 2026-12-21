@@ -109,7 +109,7 @@ internal class JvmVkCaptchaResolver(
                 };
                 XMLHttpRequest.prototype.send = function(...args) {
                     this.addEventListener('load', function() {
-                        try {
+                        try 
                             const data = JSON.parse(this.responseText);
                             if (data && data.response && data.response.success_token) {
                                 window.__vkSuccessToken = data.response.success_token;

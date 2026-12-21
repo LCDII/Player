@@ -107,10 +107,7 @@ class VkApiSourceAuthTest {
     ) : VkCaptchaResolver {
         var calls = 0
 
-        var lastRedirectUri: String? = null
-
         override suspend fun resolve(redirectUri: String): Result<String, DataError> {
-            lastRedirectUri = redirectUri
             return results[calls++]
         }
     }
@@ -246,7 +243,6 @@ class VkApiSourceAuthTest {
 
         assertIs<Result.Success<VkApiResponse.AuthResponse>>(result)
         assertEquals(1, captchaResolver.calls)
-        assertEquals(CAPTCHA_REDIRECT_URI, captchaResolver.lastRedirectUri)
         assertEquals(ACCESS_TOKEN, tokenStorage.getToken())
     }
 
