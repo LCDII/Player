@@ -106,10 +106,8 @@ class VkApiSourceAuthTest {
             listOf(Result.Success(CAPTCHA_TOKEN))
     ) : VkCaptchaResolver {
         var calls = 0
-            private set
 
         var lastRedirectUri: String? = null
-            private set
 
         override suspend fun resolve(redirectUri: String): Result<String, DataError> {
             lastRedirectUri = redirectUri
@@ -122,7 +120,6 @@ class VkApiSourceAuthTest {
             listOf(Result.Success(VALIDATION_CODE))
     ) : VkValidationResolver {
         var calls = 0
-            private set
 
         val receivedErrors = mutableListOf<VkApiError.Auth.Validation>()
 
