@@ -49,7 +49,7 @@ internal class AuthFlow(
                         (result.error as? DataError.Remote.Api)?.error as? VkApiError.Auth
                     ) ?: return Result.Error(result.error)
 
-                    when (val action = handle(authError, result.error)) {
+                    when (val action = handle(authError)) {
                         is Result.Success -> Unit
                         is Result.Error -> return Result.Error(action.error)
                     }
@@ -60,7 +60,6 @@ internal class AuthFlow(
 
     private suspend fun handle(
         error: VkApiError.Auth,
-        originalError: DataError,
     ): EmptyResult<DataError> {
         return when (error) {
             is VkApiError.Auth.Captcha -> {
@@ -84,18 +83,15 @@ internal class AuthFlow(
             }
 
             is VkApiError.Auth.InvalidValidationCode -> {
-                val validation = pendingValidation
-                    ?: return Result.Error(originalError)
-
                 requestCode(
-                    validation = validation,
+                    validation = pendingValidation!!,
                     description = error.description ?: "Invalid validation code"
                 )
             }
 
             is VkApiError.Auth.InvalidClient,
             is VkApiError.Auth.InvalidToken,
-            is VkApiError.Auth.Unknown -> Result.Error(originalError)
+            is VkApiError.Auth.Unknown -> Result.Error(DataError.Remote.Api(error))
         }
     }
 
