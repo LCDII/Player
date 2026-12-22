@@ -75,9 +75,9 @@ class JvmTrackDownloader : TrackDownloader {
                 val retryExitCode = retryProcess.waitFor()
 
                 if (retryExitCode != 0) {
-                    val reason = retryOutput.trim().lines().lastOrNull().orEmpty()
+                    val reason = retryOutput.trim()
                     return@withContext Result.Error(
-                        DownloadError.Encoding(reason.ifBlank { "ffmpeg exited with code $retryExitCode" })
+                        DownloadError.Encoding("$reason with $retryExitCode")
                     )
                 }
             }
@@ -91,8 +91,6 @@ class JvmTrackDownloader : TrackDownloader {
             }
 
             Result.Success(target.toAbsolutePath().toString())
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
             Result.Error(DownloadError.Encoding(e.message ?: "Cannot download track"))
         } finally {

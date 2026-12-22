@@ -186,7 +186,6 @@ fun main() {
     }
 
     stopKoin()
-    exitProcess(0)
 }
 
 private fun readText(prompt: String): String? {

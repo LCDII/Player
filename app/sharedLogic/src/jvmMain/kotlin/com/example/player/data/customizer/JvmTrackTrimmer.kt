@@ -72,9 +72,9 @@ class JvmTrackTrimmer : TrackTrimmer {
             val exitCode = process.waitFor()
 
             if (exitCode != 0) {
-                val reason = output.trim().lines().lastOrNull().orEmpty()
+                val reason = output.trim()
                 return@withContext Result.Error(
-                    TrimError.Encoding(reason.ifBlank { "ffmpeg exited with code $exitCode" })
+                    TrimError.Encoding("$reason with $exitCode")
                 )
             }
 
@@ -87,8 +87,6 @@ class JvmTrackTrimmer : TrackTrimmer {
             }
 
             Result.Success(target.toAbsolutePath().toString())
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
             Result.Error(TrimError.Encoding(e.message ?: "Cannot trim track"))
         } finally {
